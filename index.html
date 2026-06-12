@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UP MEDIA - Hệ Thống Tính Giá Dịch Vụ Quay Dựng Video Chuyên Nghiệp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        h1, h2, h3, .font-montserrat { font-family: 'Montserrat', sans-serif; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fadeIn { animation: fadeIn 0.25s ease-out forwards; }
+        @keyframes gentle-pulse {
+            0%, 100% { box-shadow: 0 4px 10px 0 rgba(255,255,255,0.1), 0 0 0 0 rgba(255,255,255,0); filter: brightness(1); }
+            50% { box-shadow: 0 4px 20px 4px rgba(255,255,255,0.25), 0 0 12px 2px rgba(255,255,255,0.2); filter: brightness(1.12); }
+        }
+        .animate-gentle-pulse { animation: gentle-pulse 2s infinite ease-in-out; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .no-spinner::-webkit-outer-spin-button, .no-spinner::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        .no-spinner { -moz-appearance: textfield; }
+        .input-flat { background-color: transparent !important; border-radius: 0px !important; border-top: none !important; border-left: none !important; border-right: none !important; border-bottom: 1px dashed transparent !important; transition: border-color 0.15s ease-in-out; padding: 0px !important; }
+        .input-flat:hover { border-bottom-color: #cbd5e1 !important; }
+        .input-flat:focus { border-bottom-color: #6366f1 !important; outline: none !important; box-shadow: none !important; }
+        .export-crisp { -webkit-font-smoothing: antialiased !important; -moz-osx-font-smoothing: grayscale !important; text-rendering: optimizeLegibility !important; image-rendering: -webkit-optimize-contrast !important; image-rendering: crisp-edges !important; }
+        .export-crisp * { text-shadow: none !important; box-shadow: none !important; transition: none !important; animation: none !important; }
+        .avoid-break { page-break-inside: avoid !important; break-inside: avoid !important; }
+        #quote-paper-pdf h1, #quote-paper-pdf h2, #quote-paper-pdf h3, #quote-paper-pdf h4, #quote-paper-pdf h5 { page-break-after: avoid !important; break-after: avoid !important; }
+        #quote-paper-pdf tr { page-break-inside: avoid !important; break-inside: avoid !important; }
+        #quote-paper-pdf p, #quote-paper-pdf li, #quote-paper-pdf table { page-break-inside: auto !important; break-inside: auto !important; }
+        .contract-style p, .contract-style div { orphans: 3 !important; widows: 3 !important; }
+        .contract-style { font-family: 'Times New Roman', Times, serif !important; font-size: 11.5pt !important; color: #000000 !important; line-height: 1.5 !important; background-color: #ffffff !important; }
+        .contract-style * { font-family: 'Times New Roman', Times, serif !important; color: #000000 !important; border-color: #000000 !important; background-color: transparent !important; text-shadow: none !important; box-shadow: none !important; }
+        .contract-style table { border-collapse: collapse !important; width: 100% !important; border: 1px solid #000000 !important; }
+        .contract-style th, .contract-style td { border: 1px solid #000000 !important; padding: 5px 7px !important; color: #000000 !important; font-size: 10.5pt !important; }
+        .contract-style th { background-color: #f2f2f2 !important; font-weight: bold !important; }
+        @media print {
+            body { background: white; color: black; font-size: 11pt; }
+            .no-print { display: none !important; }
+            .print-area { width: 100% !important; max-width: 100% !important; box-shadow: none !important; margin: 0 !important; padding: 0 !important; background: white !important; color: black !important; }
+            .print-card { border: none !important; box-shadow: none !important; }
+            * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+</head>
+<body class="bg-black text-zinc-100 min-h-screen flex flex-col antialiased">
+    <div id="root" class="flex-grow flex flex-col"></div>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const roundToThousand = (amt) => Math.round(amt / 1000) * 1000;
+        const formatVND = (amt, r = true) => isNaN(Number(amt)) ? "0 ₫" : new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(r ? roundToThousand(Number(amt)) : Math.round(Number(amt)));
+
+        function App() {
+            const [providerName, setProviderName] = useState("UP MEDIA");
+            const partyAInfo = {
+                company: "CÔNG TY TNHH QUẢNG CÁO TRUYỀTHÔNG VÀ SỰ KIỆN UP MEDIA",
+                address: "172 Tô Hiến Thành, Phường Hòa Hưng, Thành phố Hồ Chí Minh, Việt Nam",
+                taxCode: "0319536733", rep: "PHAN NHẬT VY", position: "Giám đốc", phone: "0888484050", bank: "NGÂN HÀNG QUÂN ĐỘI MB BANK - STK: 55567778"
+            };
+            const [clientType, setClientType] = useState('DOANH_NGHIEP');
+            const [partyBCompany, setPartyBCompany] = useState("");
+            const [partyBAddress, setPartyBAddress] = useState("");
+            const [partyBTaxCode, setPartyBTaxCode] = useState("");
+            const [partyBRep, setPartyBRep] = useState("");
+            const [partyBPosition, setPartyBPosition] = useState("Đại diện pháp luật");
+            const [partyBRepCCCD, setPartyBRepCCCD] = useState("");
+            const [partyBPhone, setPartyBPhone] = useState("");
+            const [partyBBank, setPartyBBank] = useState("");
+            const [clientName, setClientName] = useState("");
+            const [clientContact, setClientContact] = useState("");
+            const [projectName, setProjectName] = useState("");
+            const [quoteId, setQuoteId] = useState(`BG-26-${Math.floor(1000 + Math.random() * 9000)}`);
+            const [quoteDate, setQuoteDate] = useState(new Date().toLocaleDateString('vi-VN'));
+            const [activeCategory, setActiveCategory] = useState('QUANG_CAO');
+            const [activeMenuId, setActiveMenuId] = useState(null);
+            const [showConfirmModal, setShowConfirmModal] = useState(false);
+            const [pendingCategory, setPendingCategory] = useState(null);
+            const [showErrorModal, setShowErrorModal] = useState(false);
+            const [errorMessage, setErrorMessage] = useState("");
+            const [invoiceItems, setInvoiceItems] = useState([]);
+            const [discountPercent, setDiscountPercent] = useState(0);
+            const [vatPercent, setVatPercent] = useState(0);
+            const [note, setNote] = useState("Báo giá trên chưa bao gồm chi phí di chuyển ngoại thành hoặc đi tỉnh.");
+            const [showTotal, setShowTotal] = useState(true); 
+            const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+            const [isGeneratingPNG, setIsGeneratingPNG] = useState(false);
+            const [qcClipQty, setQcClipQty] = useState(0); const [qcMauQty, setQcMauQty] = useState(0); const [qcExtraMauQty, setQcExtraMauQty] = useState(0);
+            const [xkPackage, setXkPackage] = useState('THUONG_20'); const [xkModelNoVoiceDays, setXkModelNoVoiceDays] = useState(0); const [xkModelVoiceDays, setXkModelVoiceDays] = useState(0);
+            const [bdsSubCategory, setBdsSubCategory] = useState('QC_BDS'); const [bdsQcVideoQty, setBdsQcVideoQty] = useState(0); const [bdsXkVideoQty, setBdsXkVideoQty] = useState(0); const [bdsKichBanQty, setBdsKichBanQty] = useState(0); const [bdsDungQty, setBdsDungQty] = useState(0); const [bdsQuayDays, setBdsQuayDays] = useState(0); const [bdsFlycamDays, setBdsFlycamDays] = useState(0); const [bdsMauDays, setBdsMauDays] = useState(0);
+            const [eventPackage, setEventPackage] = useState('GOI_1'); const [eventDuration, setEventDuration] = useState('HALF_DAY'); const [eventFlycamDays, setEventFlycamDays] = useState(0);
+            const [ttProductQty, setTtProductQty] = useState(0); const [ttStudioQty, setTtStudioQty] = useState(0);
+            const [dlQuayOption, setDlQuayOption] = useState('NONE'); const [dlDungQty, setDlDungQty] = useState(0); const [dlKichBanQty, setDlKichBanQty] = useState(0); const [dlMauOption, setDlMauOption] = useState('HALF_DAY'); const [dlMauQty, setDlMauQty] = useState(0); const [dlCustomName, setDlCustomName] = useState(""); const [dlCustomPrice, setDlCustomPrice] = useState(""); const [dlCustomDesc, setDlCustomDesc] = useState("Dịch vụ phát sinh ngoài hệ thống cấu hình theo yêu cầu thực tế của đối tác.");
+            const [isGeneratingDesc, setIsGeneratingDesc] = useState(false); const [aiError, setAiError] = useState("");
+            const [tvcBudget, setTvcBudget] = useState("50000000");
+            const [showProposalConfig, setShowProposalConfig] = useState(false); const [proposalTone, setProposalTone] = useState('TRANG_DEN'); const [previewMode, setPreviewMode] = useState('QUOTE');
+            const [propObjective, setPropObjective] = useState(""); const [propTarget, setPropTarget] = useState(""); const [propMessage, setPropMessage] = useState(""); const [propDirection, setPropDirection] = useState("");
+            const [proposalAIInput, setProposalAIInput] = useState(""); const [isGeneratingProposalAI, setIsGeneratingProposalAI] = useState(false);
+            const [openSuggestions, setOpenSuggestions] = useState({ objective: false, target: false, message: false, direction: false });
+            const [propTerms, setPropTerms] = useState(""); const [isTermsEdited, setIsTermsEdited] = useState(false);
+            const [showContractConfig, setShowContractConfig] = useState(false); const [contractDrafts, setContractDrafts] = useState([]); const [contractAIInstruction, setContractAIInstruction] = useState(""); const [isGeneratingContractAI, setIsGeneratingContractAI] = useState(false); const [contractCustomText, setContractCustomText] = useState("");
+
+            useEffect(() => {
+                if (clientName && !partyBCompany) setPartyBCompany(clientName);
+                if (clientContact && !partyBRep) setPartyBRep(clientContact);
+            }, [clientName, clientContact]);
+
+            const activeQuoteCategories = useMemo(() => {
+                if (invoiceItems.length === 0) return [activeCategory];
+                const cats = new Set();
+                invoiceItems.forEach(item => {
+                    if (item.id.startsWith('qc_')) cats.add('QUANG_CAO');
+                    else if (item.id.startsWith('xk_')) cats.add('XAY_KENH');
+                    else if (item.id.startsWith('bds_')) cats.add('QUAY_BDS');
+                    else if (item.id.startsWith('event_')) cats.add('EVENT');
+                    else if (item.id.startsWith('tt_')) cats.add('THOI_TRANG');
+                    else if (item.id.startsWith('dl_')) cats.add('DICH_VU_LE');
+                    else if (item.id.startsWith('tvc_')) cats.add('PHIM_TVC');
+                });
+                return Array.from(cats);
+            }, [invoiceItems, activeCategory]);
+
+            const generatedSuggestions = useMemo(() => {
+                const proj = projectName.trim() || "Dự án";
+                const db = {
+                    QUANG_CAO: {
+                        objectives: [`Tăng tỷ lệ chuyển đổi trực tiếp cho sản phẩm của dự án ${proj} bằng hình ảnh thực tế bắt mắt.`, `Giới thiệu chi tiết các tính năng ưu việt, giải quyết nỗi đau của khách hàng sử dụng ${proj}.`, `Xây dựng kho tài nguyên video quảng cáo (Ad Creative) phục vụ tối ưu hóa các chiến dịch chuyển đổi số của ${proj}.`],
+                        targets: [`Người tiêu dùng trực tiếp có nhu cầu thiết thực, thường xuyên mua sắm online trên Facebook/TikTok.`, `Tệp khách hàng trung lưu quan tâm tới giải pháp tiện ích, thông minh của sản phẩm ${proj}.`, `Khán giả trẻ tuổi tiếp cận xu hướng tiêu dùng nhanh và có hành vi mua sắm thông qua cảm xúc.`],
+                        messages: [`"Sở hữu ${proj} - Trải nghiệm cuộc sống thông thái, giải quyết nỗi lo tức thì."`, `"Khám phá sự khác biệt đột phá từ ${proj} - Lựa chọn tối ưu hàng đầu của mọi nhà."`, `"${proj} - Đơn giản hóa mọi quy trình, khẳng định giá trị chất lượng đỉnh cao."`],
+                        directions: [`Đặc tả góc quay cận cảnh bề mặt chất liệu, cơ chế hoạt động thực tế của sản phẩm. Kết hợp hiệu ứng so sánh trực quan Trước và Sau sử dụng.`, `Xây dựng kịch bản tình huống đời thường gần gũi lồng ghép feedback trải nghiệm thực của diễn viên hoặc mẫu chính.`, `Ánh sáng studio tươi sáng, rực rỡ, nhấn mạnh khối sản phẩm. Tiết tấu dựng nhanh gọn dưới 45 giây, chèn text motion chú thích tính năng nổi bật.`]
+                    },
+                    XAY_KENH: {
+                        objectives: [`Xây dựng kênh phân phối nội dung video ngắn thương hiệu ${proj} đạt mốc 10.000 followers trong tháng đầu tiên.`, `Tạo thói quen theo dõi hàng ngày của tệp khách hàng tiềm năng thông qua chuỗi nội dung hữu ích từ ${proj}.`, `Đột phá lượng tiếp cận tự nhiên giúp định vị ${proj} là chuyên gia uy tín hàng đầu trong lĩnh vực.`],
+                        targets: [`Cộng đồng người dùng năng động trên TikTok, Reels, Shorts đam mê kiến thức thực tế và giải trí nhanh.`, `Tệp khách hàng tiềm năng cần lời khuyên chuyên môn đáng tin cậy về thị trường của dự án ${proj}.`, `Thế hệ Gen Z và Millennials có thói quen tìm kiếm thông tin bằng định dạng video ngắn.`],
+                        messages: [`"Đồng hành cùng ${proj} - Chia sẻ bí quyết thông thái, giải pháp vượt trội mỗi ngày."`, `"Không chỉ là kiến thức, ${proj} là người bạn dẫn lối thành công cho thương hiệu của bạn."`, `"Giải mã mọi thắc mắc trong 60 giây cùng chuyên gia của dự án ${proj}."`],
+                        directions: [`Định dạng khung dọc 9:16 chuẩn thiết bị di động. Thiết lập cú giật tít thu hút trong 3 giây đầu tiên của video.`, `Sử dụng MC hoặc Model thoại tự nhiên, biểu cảm sinh động, góc máy ngang tầm mắt tạo cảm giác trò chuyện thân mật trực tiếp với khán giả.`, `Thiết kế nhịp dựng nhanh, chèn hiệu ứng Kinetic Typography sinh động, phối âm thanh pop-culture thịnh hành kết hợp sound effect kích thích xúc cảm.`]
+                    },
+                    QUAY_BDS: {
+                        objectives: [`Đặc tả quy mô tầm cỡ, vị thế đắc địa và không gian sống thượng lưu của dự án bất động sản ${proj}.`, `Tạo lòng tin tuyệt đối cho nhà đầu tư về tiến độ thi công hạ tầng thực tế và tiện ích đi kèm của ${proj}.`, `Xây dựng thước phim giới thiệu dự án hoàn hảo hỗ trợ đội ngũ sales chốt giao dịch nhanh chóng.`],
+                        targets: [`Nhà đầu tư bất động sản trung và cao cấp tìm kiếm cơ hội sinh lời an toàn, bền vững.`, `Khách hàng thượng lưu tìm kiếm không gian sống đẳng cấp, biệt lập và sang trọng làm tổ ấm gia đình.`, `Hệ thống đối tác phân phối và các sàn giao dịch bất động sản liên kết.`],
+                        messages: [`"${proj} - Tinh hoa hội tụ, khẳng định vị thế chủ nhân, kiến tạo di sản thịnh vượng."`, `"Đón đầu làn sóng đầu tư, khẳng định đẳng cấp sống thượng lưu đích thực tại ${proj}."`, `"${proj} - Không gian sống hoàn mỹ, tiện ích xứng tầm, nâng tầm trải nghiệm."`],
+                        directions: [`Sử dụng thiết bị Flycam chuyên dụng bay góc toàn cảnh tầm cao bám sát quy hoạch, giao thông kết nối thực tế dự án.`, `Góc máy mặt đất dùng lens Anamorphic cinematic di chuyển chậm dọc hành lang, đặc tả không gian nội thất sang trọng chuẩn 5 sao.`, `Phối tông màu Amber và Teal ấm áp, quý phái. Âm nhạc giao hưởng hoành tráng kết hợp giọng thu âm MC trầm ấm lồng tiếng giới thiệu chi tiết.`]
+                    },
+                    EVENT: {
+                        objectives: [`Ghi lại trọn vẹn những khoảnh khắc xúc động, quy mô hoành tráng và tầm ảnh hưởng của sự kiện ${proj}.`, `Truyền tải bầu không khí hào hứng, năng lượng tích cực của sự kiện ${proj} tới đối tác và cộng đồng đại chúng.`, `Kiến tạo tư liệu hình ảnh Recap chất lượng cao phục vụ truyền thông PR sau sự kiện.`],
+                        targets: [`Khách mời tham dự trực tiếp, đối tác chiến lược và toàn thể đội ngũ nhân sự đồng hành cùng ${proj}.`, `Công chúng mục tiêu quan tâm đến các hoạt động, phong trào của thương hiệu ${proj}.`, `Nhóm đơn vị báo chí, truyền thông đưa tin về sự kiện.`],
+                        messages: [`"Sự kiện ${proj} - Kết nối niềm tin, bùng nổ cảm xúc và kiến tạo giá trị tương lai."`, `"Ghi dấu khoảnh khắc vàng, chúng ta cùng viết tiếp câu chuyện thành công của ${proj}."`, `"${proj} - Nơi những giấc mơ lớn hội tụ và cất cánh thành hiện thực."`],
+                        directions: [`Quay bắt khoảnh khắc tự nhiên biểu cảm của khách mời, nụ cười và tinh thần năng động hiện trường.`, `Ekip đa góc máy, bố trí thợ quay bám sát sân khấu kết hợp góc máy cận biểu cảm nhân vật và góc toàn cảnh từ sau khán đài.`, `Dựng nhịp dồn dập tăng dần theo cao trào sự kiện, phối nhạc EDM hoặc Epic sôi động, chèn kỹ xảo chuyển cảnh mượt mà.` ]
+                    },
+                    THOI_TRANG: {
+                        objectives: [`Lột tả chất liệu vải cao cấp, đường may tinh xảo và phom dáng thời thượng của bộ sưu tập thời trang ${proj}.`, `Xây dựng nhận diện thương hiệu thời trang ${proj} đạt chuẩn Lookbook nghệ thuật High-Fashion quốc tế.`, `Kích thích nhu cầu sở hữu sản phẩm của khách hàng mục tiêu thông qua cảm nhận thị giác đỉnh cao.`],
+                        targets: [`Cộng đồng yêu thích thời trang, khách hàng hiện đại sở hữu gu thẩm mỹ cá tính và tinh tế.`, `Nhóm KOLs/Influencers ngành thời trang, phong cách sống tìm kiếm xu hướng trang phục mới.`, `Hệ thống nhà phân phối, đại lý và showroom thời trang cao cấp.`],
+                        messages: [`"${proj} - Đánh thức vẻ đẹp độc bản, khẳng định phong cách thời trang dẫn đầu xu hướng."`, `"Sự kết hợp hoàn mỹ giữa nghệ thuật cổ điển và tinh thần hiện đại tại bộ sưu tập ${proj}."`, `"Mỗi thiết kế từ ${proj} là một tuyên ngôn phong cách kiêu sa dành riêng cho bạn."`],
+                        directions: [`Sử dụng ánh sáng Studio High-Contrast để đặc tả chi tiết thớ vải, đường chỉ khâu cao cấp.`, `Góc máy chuyển động linh hoạt theo bước đi của người mẫu, tập trung vào các chi tiết cut-out nghệ thuật của trang phục.`, `Áp dụng tông màu lạnh châu Âu sang trọng, âm nhạc Lo-Fi hoặc Synth-Wave thời thượng, dựng nhịp mượt mà chuẩn runway.`]
+                    },
+                    PHIM_TVC: {
+                        objectives: [`Định vị thương hiệu ${proj} là sự lựa chọn số một, dẫn đầu ngành hàng trên các kênh sóng truyền hình và rạp chiếu lớn.`, `Khắc sâu câu chuyện thương hiệu đầy cảm hứng của ${proj} vào tâm trí người tiêu dùng đại chúng.`, `Tạo bước nhảy vọt về chỉ số niềm tin thương hiệu và kích nổ doanh số bán hàng của toàn bộ chiến dịch.`],
+                        targets: [`Thị trường đại chúng rộng lớn, người tiêu dùng hộ gia đình quan tâm tới chất lượng sống cao cấp.`, `Nhóm đối tác chiến lược, cổ đông lớn của doanh nghiệp vận hành ${proj}.`, `Phân khúc khách hàng trung lưu ưu tiên lựa chọn thương hiệu quốc gia uy tín.`],
+                        messages: [`"Mỗi thước phim ${proj} là một câu chuyện chân thực bồi đắp niềm tin vững bền, đồng hành cùng thế hệ tương lai."`, `"Vun đắp giá trị chân thực, nâng bước cuộc sống gia đình Việt cùng ${proj}."`, `"Hơn cả một thương hiệu, ${proj} là biểu tượng kiến tạo chuẩn mực sống thịnh vượng."`],
+                        directions: [`Xây dựng kịch bản cấu trúc 3 hồi điện ảnh giàu cảm xúc. Ghi hình bằng hệ thống camera Hollywood (ARRI Alexa/RED) kết hợp lens Cine Anamorphic cao cấp.`, `Thiết kế ánh sáng khối sâu tại các set quay được thiết kế mỹ thuật riêng biệt bám sát nhận diện thương hiệu.`, `Quy trình Color Grading chuẩn điện ảnh rạp chiếu quốc tế. Sản xuất âm thanh Sound Design chuyên sâu độc bản kết hợp lồng tiếng chuyên nghiệp.`]
+                    },
+                    DICH_VU_LE: {
+                        objectives: [`Giải quyết nhanh chóng, chuyên nghiệp và tối ưu chi phí cho các yêu cầu sản xuất hình ảnh phát sinh của ${proj}.`, `Đảm bảo chất lượng đồng bộ, chuẩn hóa kỹ thuật hậu kỳ theo đúng nhận diện thương hiệu ${proj}.`, `Cung cấp giải pháp nhân sự kỹ thuật quay dựng linh động hỗ trợ kịp thời cho đội ngũ Marketing của đối tác.`],
+                        targets: [`Phòng ban Marketing, truyền thông nội bộ của doanh nghiệp vận hành dự án ${proj}.`, `Cá nhân, đơn vị tổ chức sự kiện cần thuê ngoài đội ngũ hậu kỳ quay dựng phim chuyên nghiệp.`, `Các Agency truyền thông tìm kiếm đối tác gia công hậu kỳ tin cậy.`],
+                        messages: [`"UP MEDIA - Đối tác sản xuất hình ảnh linh hoạt, tốc độ và tối ưu hiệu suất của bạn."`, `"Hiện thực hóa mọi ý tưởng truyền thông của ${proj} với quy trình tối giản nhất."`, `"Chuyên nghiệp trong từng hạng mục lẻ, đồng hành cùng sự phát triển của ${proj}."`],
+                        directions: [`Tập trung bám sát checklist yêu cầu kỹ thuật đặc thù của Bên B. Sử dụng thiết bị ghi hình cơ động cao, tác nghiệp nhanh gọn.`, `Quy trình xử lý hậu kỳ tối giản, hiệu quả, xuất file chuẩn HD sắc nét phục vụ đa kênh truyền thông mạng xã hội.`, `Giao tiếp thông tin chặt chẽ qua văn bản, đảm bảo bàn giao đúng timeline cam kết.`]
+                    }
+                };
+                return db[activeCategory] || db.QUANG_CAO;
+            }, [projectName, activeCategory]);
+
+            useEffect(() => {
+                if (!propObjective) setPropObjective("");
+                if (!propTarget) setPropTarget("");
+                if (!propMessage) setPropMessage("");
+                if (!propDirection) setPropDirection("");
+            }, [generatedSuggestions]);
+
+            const computedDirection = useMemo(() => propDirection.trim() !== "" ? propDirection : generatedSuggestions.directions[0], [generatedSuggestions, propDirection]);
+            const finalQuoteItems = useMemo(() => invoiceItems, [invoiceItems]);
+
+            // Placeholder render UI to keep script working correctly
+            return (
+                <div class="p-6 max-w-4xl mx-auto bg-zinc-900 my-10 rounded-xl shadow-xl">
+                    <h2 class="text-2xl font-bold text-indigo-400 mb-4">{providerName} Price Calculator</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-400 mb-1">Tên dự án</label>
+                            <input class="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-white" value={projectName} onChange={(e)=>setProjectName(e.target.value)} placeholder="Nhập tên dự án..." />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-zinc-400 mb-1">Tên khách hàng</label>
+                            <input class="w-full bg-zinc-800 border border-zinc-700 rounded px-3 py-2 text-white" value={clientName} onChange={(e)=>setClientName(e.target.value)} placeholder="Nhập tên khách hàng..." />
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        {previewMode === 'CONTRACT' ? (
+                            <>
+                                <button className="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded font-medium">XUẤT HỢP ĐỒNG DOCX</button>
+                                <button className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded font-medium">XUẤT HỢP ĐỒNG PDF</button>
+                            </>
+                        ) : (
+                            <>
+                                <button className="bg-indigo-600 hover:bg-indigo-700 px-4 py-2 rounded font-medium">XUẤT FILE PNG</button>
+                                <button className="bg-emerald-600 hover:bg-emerald-700 px-4 py-2 rounded font-medium">XUẤT FILE PDF</button>
+                            </>
+                        )}
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
